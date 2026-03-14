@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Business Tools — Microbiocol AI</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0a; --surface: #141414; --surface2: #1e1e1e; --border: #2a2a2a;
+    --text: #f0f0f0; --text-dim: #999; --accent: #6c63ff; --accent-hover: #7b73ff;
+    --green: #22c55e; --blue: #3b82f6; --orange: #f59e0b;
+    --radius: 12px; --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; }
+
+  /* Hero Section */
+  .tools-hero {
+    text-align: center; padding: 80px 24px 60px;
+    background: linear-gradient(180deg, #111 0%, var(--bg) 100%);
+  }
+  .tools-hero .badge {
+    display: inline-block; background: rgba(108,99,255,0.15); color: var(--accent);
+    font-size: 13px; font-weight: 600; padding: 6px 16px; border-radius: 20px;
+    margin-bottom: 20px; border: 1px solid rgba(108,99,255,0.3);
+  }
+  .tools-hero h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 800; margin-bottom: 16px; letter-spacing: -1px; }
+  .tools-hero h1 span { background: linear-gradient(135deg, var(--accent), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .tools-hero p { font-size: 18px; color: var(--text-dim); max-width: 600px; margin: 0 auto 32px; }
+
+  /* Email Gate Overlay */
+  .email-gate-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    z-index: 10000; align-items: center; justify-content: center; padding: 20px;
+    backdrop-filter: blur(8px);
+  }
+  .email-gate-overlay.active { display: flex; }
+  .email-gate-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 48px 40px; max-width: 480px; width: 100%; text-align: center;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+  }
+  .email-gate-box .gate-icon { font-size: 48px; margin-bottom: 16px; }
+  .email-gate-box h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .email-gate-box p { color: var(--text-dim); font-size: 15px; margin-bottom: 24px; }
+  .email-gate-box .features-list { text-align: left; margin-bottom: 24px; }
+  .email-gate-box .features-list div { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--text-dim); }
+  .email-gate-box .features-list div::before { content: "✓"; color: var(--green); font-weight: 700; }
+  .email-gate-form { display: flex; gap: 8px; }
+  .email-gate-form input {
+    flex: 1; padding: 14px 16px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 15px; outline: none;
+  }
+  .email-gate-form input:focus { border-color: var(--accent); }
+  .email-gate-form button {
+    padding: 14px 24px; background: var(--accent); color: white; border: none;
+    border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer;
+    white-space: nowrap; transition: background 0.2s;
+  }
+  .email-gate-form button:hover { background: var(--accent-hover); }
+  .email-gate-form .submitting { opacity: 0.7; pointer-events: none; }
+  .gate-privacy { font-size: 12px; color: #666; margin-top: 12px; }
+  .gate-close { position: absolute; top: 16px; right: 20px; background: none; border: none; color: #666; font-size: 24px; cursor: pointer; }
+
+  /* Tool Cards */
+  .tools-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px; max-width: 1100px; margin: 0 auto; padding: 0 24px 80px;
+  }
+  .tool-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: all 0.3s; cursor: pointer; position: relative;
+  }
+  .tool-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(108,99,255,0.15); }
+  .tool-card-icon {
+    height: 160px; display: flex; align-items: center; justify-content: center;
+    font-size: 56px; background: linear-gradient(135deg, var(--surface2), var(--surface));
+  }
+  .tool-card-body { padding: 20px; }
+  .tool-card-body h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .tool-card-body p { font-size: 14px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.5; }
+  .tool-card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tool-card-tags span {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    background: rgba(108,99,255,0.1); color: var(--accent); font-weight: 500;
+  }
+  .tool-card-btn {
+    display: block; width: 100%; padding: 12px; text-align: center;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .tool-card-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .tool-card .lock-badge {
+    position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7);
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; color: var(--text-dim);
+  }
+
+  /* Tool Modal (fullscreen iframe) */
+  .tool-modal {
+    display: none; position: fixed; inset: 0; z-index: 9999; background: var(--bg);
+  }
+  .tool-modal.active { display: flex; flex-direction: column; }
+  .tool-modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .tool-modal-header h3 { font-size: 16px; font-weight: 600; }
+  .tool-modal-close {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 16px; border-radius: 6px; font-size: 13px; cursor: pointer;
+  }
+  .tool-modal-close:hover { background: #333; }
+  .tool-modal iframe { flex: 1; border: none; width: 100%; }
+
+  /* Newsletter Section (standalone embed) */
+  .newsletter-section {
+    max-width: 700px; margin: 0 auto 80px; padding: 48px 40px;
+    background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(167,139,250,0.05));
+    border: 1px solid rgba(108,99,255,0.2); border-radius: 16px; text-align: center;
+  }
+  .newsletter-section h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .newsletter-section p { color: var(--text-dim); margin-bottom: 24px; font-size: 15px; }
+  .newsletter-form { display: flex; gap: 8px; max-width: 440px; margin: 0 auto; }
+  .newsletter-form input {
+    flex: 1; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 15px; outline: none;
+  }
+  .newsletter-form input:focus { border-color: var(--accent); }
+  .newsletter-form button {
+    padding: 14px 24px; background: var(--accent); color: white; border: none;
+    border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .newsletter-form button:hover { background: var(--accent-hover); }
+
+  /* Success message */
+  .success-msg { display: none; color: var(--green); font-weight: 600; padding: 12px; }
+  .success-msg.show { display: block; }
+
+  @media (max-width: 600px) {
+    .email-gate-form, .newsletter-form { flex-direction: column; }
+    .tools-hero { padding: 48px 16px 40px; }
+    .tools-grid { padding: 0 16px 60px; grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero Section -->
+<section class="tools-hero">
+  <div class="badge">100% Free — No Credit Card Required</div>
+  <h1>Free <span>Business Tools</span></h1>
+  <p>Professional-grade tools to help you manage invoices, track expenses, compare pricing, and calculate margins — all running in your browser.</p>
+</section>
+
+<!-- Tool Cards -->
+<div class="tools-grid">
+
+  <div class="tool-card" onclick="openTool('invoice', 'Invoice Generator')">
+    <span class="lock-badge" id="lock-invoice">🔒 Free with email</span>
+    <div class="tool-card-icon">📄</div>
+    <div class="tool-card-body">
+      <h3>Invoice Generator</h3>
+      <p>Create professional invoices with your branding, line items, tax calculations, and export to PDF. Perfect for freelancers and small businesses.</p>
+      <div class="tool-card-tags">
+        <span>PDF Export</span><span>Auto-Calculate</span><span>Custom Branding</span>
+      </div>
+      <span class="tool-card-btn">Use Tool →</span>
+    </div>
+  </div>
+
+  <div class="tool-card" onclick="openTool('expense', 'Expense Tracker')">
+    <span class="lock-badge" id="lock-expense">🔒 Free with email</span>
+    <div class="tool-card-icon">💰</div>
+    <div class="tool-card-body">
+      <h3>Expense Tracker</h3>
+      <p>Track business expenses by category, visualize spending patterns, and export reports. Stay on top of where your money goes.</p>
+      <div class="tool-card-tags">
+        <span>Categories</span><span>Charts</span><span>Export</span>
+      </div>
+      <span class="tool-card-btn">Use Tool →</span>
+    </div>
+  </div>
+
+  <div class="tool-card" onclick="openTool('pricing', 'Pricing Comparison Tool')">
+    <span class="lock-badge" id="lock-pricing">🔒 Free with email</span>
+    <div class="tool-card-icon">📊</div>
+    <div class="tool-card-body">
+      <h3>Pricing Comparison Tool</h3>
+      <p>Compare pricing across competitors or products side-by-side. Spot opportunities and position your pricing strategically.</p>
+      <div class="tool-card-tags">
+        <span>Side-by-Side</span><span>Visual Charts</span><span>Analysis</span>
+      </div>
+      <span class="tool-card-btn">Use Tool →</span>
+    </div>
+  </div>
+
+  <div class="tool-card" onclick="openTool('margin', 'Profit Margin Calculator')">
+    <span class="lock-badge" id="lock-margin">🔒 Free with email</span>
+    <div class="tool-card-icon">📈</div>
+    <div class="tool-card-body">
+      <h3>Profit Margin Calculator</h3>
+      <p>Calculate gross, net, and operating margins instantly. Adjust cost variables and see how they impact your bottom line.</p>
+      <div class="tool-card-tags">
+        <span>Gross Margin</span><span>Net Margin</span><span>What-If</span>
+      </div>
+      <span class="tool-card-btn">Use Tool →</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Newsletter Section -->
+<section class="newsletter-section">
+  <h2>Get More Free Tools</h2>
+  <p>Join our newsletter for new tools, AI business insights, and early access to upcoming products.</p>
+  <div class="newsletter-form" id="newsletter-form">
+    <input type="email" id="newsletter-email" placeholder="your@email.com" required>
+    <button onclick="submitNewsletter()">Subscribe</button>
+  </div>
+  <div class="success-msg" id="newsletter-success">You're in! Check your email for tool access. 🎉</div>
+  <p class="gate-privacy">We respect your privacy. Unsubscribe anytime.</p>
+</section>
+
+<!-- Email Gate Overlay -->
+<div class="email-gate-overlay" id="emailGate">
+  <div class="email-gate-box" style="position:relative;">
+    <button class="gate-close" onclick="closeGate()">&times;</button>
+    <div class="gate-icon">🔓</div>
+    <h2>Unlock All Free Tools</h2>
+    <p>Enter your email to get instant access to all business tools — plus new tools as we release them.</p>
+    <div class="features-list">
+      <div>Invoice Generator with PDF export</div>
+      <div>Expense Tracker with analytics</div>
+      <div>Pricing Comparison Tool</div>
+      <div>Profit Margin Calculator</div>
+      <div>New tools delivered to your inbox</div>
+    </div>
+    <div class="email-gate-form" id="gate-form">
+      <input type="email" id="gate-email" placeholder="your@email.com" required>
+      <button onclick="submitGate()" id="gate-btn">Get Access</button>
+    </div>
+    <div class="success-msg" id="gate-success">Unlocked! Opening your tool now... 🎉</div>
+    <p class="gate-privacy">Free forever. No spam. Unsubscribe anytime.</p>
+  </div>
+</div>
+
+<!-- Tool Modal -->
+<div class="tool-modal" id="toolModal">
+  <div class="tool-modal-header">
+    <h3 id="modal-title">Tool</h3>
+    <button class="tool-modal-close" onclick="closeTool()">✕ Close</button>
+  </div>
+  <iframe id="modal-iframe" src="about:blank"></iframe>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONFIGURATION — Update these values for your setup
+// ═══════════════════════════════════════════════════════════
+
+// Mailchimp form action URL (get this from your Mailchimp embed form)
+// Replace with your actual Mailchimp form action URL
+const MAILCHIMP_URL = 'https://microbiocol.us00.list-manage.com/subscribe/post-json?u=YOUR_U_VALUE&id=YOUR_ID_VALUE';
+
+// Tool URLs — update these to match where you host the HTML files
+// Option A: If uploaded to WordPress media or a subdirectory
+const TOOL_URLS = {
+  invoice:  '/wp-content/tools/business/invoice-generator.html',
+  expense:  '/wp-content/tools/business/expense-tracker.html',
+  pricing:  '/wp-content/tools/business/pricing-comparison.html',
+  margin:   '/wp-content/tools/business/profit-margin-calculator.html'
+};
+
+// ═══════════════════════════════════════════════════════════
+// LOGIC — No changes needed below this line
+// ═══════════════════════════════════════════════════════════
+
+let pendingTool = null;
+
+function isUnlocked() {
+  return localStorage.getItem('mbc_tools_unlocked') === 'true';
+}
+
+function unlock() {
+  localStorage.setItem('mbc_tools_unlocked', 'true');
+  document.querySelectorAll('.lock-badge').forEach(el => {
+    el.textContent = '✓ Free';
+    el.style.background = 'rgba(34,197,94,0.2)';
+    el.style.color = '#22c55e';
+  });
+}
+
+function openTool(toolKey, toolName) {
+  if (!isUnlocked()) {
+    pendingTool = { key: toolKey, name: toolName };
+    document.getElementById('emailGate').classList.add('active');
+    document.getElementById('gate-email').focus();
+    return;
+  }
+  showTool(toolKey, toolName);
+}
+
+function showTool(toolKey, toolName) {
+  document.getElementById('modal-title').textContent = toolName;
+  document.getElementById('modal-iframe').src = TOOL_URLS[toolKey];
+  document.getElementById('toolModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeTool() {
+  document.getElementById('toolModal').classList.remove('active');
+  document.getElementById('modal-iframe').src = 'about:blank';
+  document.body.style.overflow = '';
+}
+
+function closeGate() {
+  document.getElementById('emailGate').classList.remove('active');
+  pendingTool = null;
+}
+
+function submitGate() {
+  const email = document.getElementById('gate-email').value.trim();
+  if (!email || !email.includes('@')) { document.getElementById('gate-email').style.borderColor = '#dc3545'; return; }
+
+  const btn = document.getElementById('gate-btn');
+  btn.textContent = 'Unlocking...';
+  btn.classList.add('submitting');
+
+  // Subscribe to Mailchimp
+  subscribeToMailchimp(email, () => {
+    document.getElementById('gate-form').style.display = 'none';
+    document.getElementById('gate-success').classList.add('show');
+    unlock();
+
+    setTimeout(() => {
+      document.getElementById('emailGate').classList.remove('active');
+      if (pendingTool) {
+        showTool(pendingTool.key, pendingTool.name);
+        pendingTool = null;
+      }
+      // Reset form for next time
+      document.getElementById('gate-form').style.display = 'flex';
+      document.getElementById('gate-success').classList.remove('show');
+      btn.textContent = 'Get Access';
+      btn.classList.remove('submitting');
+    }, 1500);
+  });
+}
+
+function submitNewsletter() {
+  const email = document.getElementById('newsletter-email').value.trim();
+  if (!email || !email.includes('@')) { document.getElementById('newsletter-email').style.borderColor = '#dc3545'; return; }
+
+  subscribeToMailchimp(email, () => {
+    document.getElementById('newsletter-form').style.display = 'none';
+    document.getElementById('newsletter-success').classList.add('show');
+    unlock();
+  });
+}
+
+function subscribeToMailchimp(email, onSuccess) {
+  // JSONP callback for Mailchimp
+  const callbackName = 'mc_callback_' + Date.now();
+  window[callbackName] = function(response) {
+    if (response.result === 'success' || response.msg.includes('already subscribed')) {
+      onSuccess();
+    } else {
+      alert('Something went wrong. Please try again.');
+    }
+    delete window[callbackName];
+    document.getElementById('mc-script')?.remove();
+  };
+
+  const script = document.createElement('script');
+  script.id = 'mc-script';
+  script.src = MAILCHIMP_URL + '&EMAIL=' + encodeURIComponent(email) + '&c=' + callbackName;
+  document.body.appendChild(script);
+}
+
+// On page load, check if already unlocked
+if (isUnlocked()) unlock();
+
+// Escape key closes modals
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeTool(); closeGate(); }
+});
+</script>
+</body>
+</html>

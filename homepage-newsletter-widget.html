@@ -1,0 +1,99 @@
+<!--
+  ══════════════════════════════════════════════════════════════
+  HOMEPAGE NEWSLETTER WIDGET
+  ══════════════════════════════════════════════════════════════
+
+  Paste this into a Custom HTML block on your WordPress homepage.
+  It matches the dark theme of microbiocol.com.
+
+  UPDATE: Replace YOUR_U_VALUE and YOUR_ID_VALUE in the
+  MAILCHIMP_URL constant at the bottom of this code.
+
+  ══════════════════════════════════════════════════════════════
+-->
+
+<div id="mbc-newsletter" style="
+  max-width: 700px; margin: 60px auto; padding: 48px 40px;
+  background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(167,139,250,0.05));
+  border: 1px solid rgba(108,99,255,0.25); border-radius: 16px; text-align: center;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+">
+  <div style="font-size: 36px; margin-bottom: 12px;">🧰</div>
+  <h2 style="font-size: 26px; font-weight: 800; color: #f0f0f0; margin: 0 0 8px; letter-spacing: -0.5px;">
+    Get Free AI-Powered Business Tools
+  </h2>
+  <p style="font-size: 16px; color: #999; margin: 0 0 28px; line-height: 1.5;">
+    Subscribe and get instant access to our free business and creator tools — plus AI insights, new releases, and exclusive content delivered to your inbox.
+  </p>
+
+  <div id="mbc-nl-form" style="display: flex; gap: 8px; max-width: 460px; margin: 0 auto;">
+    <input type="email" id="mbc-nl-email" placeholder="your@email.com"
+      style="flex: 1; padding: 14px 16px; background: #0a0a0a; border: 1px solid #2a2a2a;
+      border-radius: 8px; color: #f0f0f0; font-size: 15px; outline: none; font-family: inherit;"
+      onfocus="this.style.borderColor='#6c63ff'" onblur="this.style.borderColor='#2a2a2a'">
+    <button onclick="mbcSubscribe()" id="mbc-nl-btn"
+      style="padding: 14px 28px; background: #6c63ff; color: white; border: none;
+      border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer;
+      white-space: nowrap; font-family: inherit; transition: background 0.2s;"
+      onmouseover="this.style.background='#7b73ff'" onmouseout="this.style.background='#6c63ff'">
+      Subscribe
+    </button>
+  </div>
+
+  <div id="mbc-nl-success" style="display: none; color: #22c55e; font-weight: 600; padding: 14px; font-size: 16px;">
+    You're in! Check your email for access to all free tools. 🎉
+  </div>
+
+  <p style="font-size: 12px; color: #555; margin-top: 16px;">
+    Free forever. No spam. Unsubscribe anytime.
+  </p>
+
+  <div style="display: flex; justify-content: center; gap: 24px; margin-top: 20px; flex-wrap: wrap;">
+    <span style="font-size: 13px; color: #777;">📄 Invoice Generator</span>
+    <span style="font-size: 13px; color: #777;">💰 Expense Tracker</span>
+    <span style="font-size: 13px; color: #777;">🎨 Thumbnail Creator</span>
+    <span style="font-size: 13px; color: #777;">📺 Teleprompter</span>
+    <span style="font-size: 13px; color: #777;">+ 5 more</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  // UPDATE THIS with your Mailchimp form URL
+  const MC_URL = 'https://microbiocol.us00.list-manage.com/subscribe/post-json?u=YOUR_U_VALUE&id=YOUR_ID_VALUE';
+
+  window.mbcSubscribe = function() {
+    const email = document.getElementById('mbc-nl-email').value.trim();
+    if (!email || !email.includes('@')) {
+      document.getElementById('mbc-nl-email').style.borderColor = '#dc3545';
+      return;
+    }
+    const btn = document.getElementById('mbc-nl-btn');
+    btn.textContent = 'Subscribing...';
+    btn.style.opacity = '0.7';
+    btn.style.pointerEvents = 'none';
+
+    const cb = 'mbc_cb_' + Date.now();
+    window[cb] = function(r) {
+      if (r.result === 'success' || (r.msg && r.msg.includes('already subscribed'))) {
+        document.getElementById('mbc-nl-form').style.display = 'none';
+        document.getElementById('mbc-nl-success').style.display = 'block';
+      } else {
+        btn.textContent = 'Subscribe';
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = 'auto';
+        alert('Please try again.');
+      }
+      delete window[cb];
+    };
+    const s = document.createElement('script');
+    s.src = MC_URL + '&EMAIL=' + encodeURIComponent(email) + '&c=' + cb;
+    document.body.appendChild(s);
+  };
+
+  // Enter key submits
+  document.getElementById('mbc-nl-email').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') mbcSubscribe();
+  });
+})();
+</script>

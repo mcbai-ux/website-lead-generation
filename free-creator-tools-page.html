@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Creator Tools — Microbiocol AI</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0a; --surface: #141414; --surface2: #1e1e1e; --border: #2a2a2a;
+    --text: #f0f0f0; --text-dim: #999; --accent: #ff4d4d; --accent-hover: #ff6666;
+    --green: #22c55e; --blue: #3b82f6; --purple: #a78bfa;
+    --radius: 12px; --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; }
+
+  .tools-hero {
+    text-align: center; padding: 80px 24px 60px;
+    background: linear-gradient(180deg, #111 0%, var(--bg) 100%);
+  }
+  .tools-hero .badge {
+    display: inline-block; background: rgba(255,77,77,0.15); color: var(--accent);
+    font-size: 13px; font-weight: 600; padding: 6px 16px; border-radius: 20px;
+    margin-bottom: 20px; border: 1px solid rgba(255,77,77,0.3);
+  }
+  .tools-hero h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 800; margin-bottom: 16px; letter-spacing: -1px; }
+  .tools-hero h1 span { background: linear-gradient(135deg, var(--accent), #ff8c00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .tools-hero p { font-size: 18px; color: var(--text-dim); max-width: 600px; margin: 0 auto 32px; }
+
+  .email-gate-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    z-index: 10000; align-items: center; justify-content: center; padding: 20px;
+    backdrop-filter: blur(8px);
+  }
+  .email-gate-overlay.active { display: flex; }
+  .email-gate-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 48px 40px; max-width: 480px; width: 100%; text-align: center;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6); position: relative;
+  }
+  .email-gate-box .gate-icon { font-size: 48px; margin-bottom: 16px; }
+  .email-gate-box h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .email-gate-box p { color: var(--text-dim); font-size: 15px; margin-bottom: 24px; }
+  .email-gate-box .features-list { text-align: left; margin-bottom: 24px; }
+  .email-gate-box .features-list div { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--text-dim); }
+  .email-gate-box .features-list div::before { content: "✓"; color: var(--green); font-weight: 700; }
+  .email-gate-form { display: flex; gap: 8px; }
+  .email-gate-form input {
+    flex: 1; padding: 14px 16px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 15px; outline: none;
+  }
+  .email-gate-form input:focus { border-color: var(--accent); }
+  .email-gate-form button {
+    padding: 14px 24px; background: var(--accent); color: white; border: none;
+    border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer;
+    white-space: nowrap; transition: background 0.2s;
+  }
+  .email-gate-form button:hover { background: var(--accent-hover); }
+  .email-gate-form .submitting { opacity: 0.7; pointer-events: none; }
+  .gate-privacy { font-size: 12px; color: #666; margin-top: 12px; }
+  .gate-close { position: absolute; top: 16px; right: 20px; background: none; border: none; color: #666; font-size: 24px; cursor: pointer; }
+
+  .tools-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px; max-width: 1100px; margin: 0 auto; padding: 0 24px 80px;
+  }
+  .tool-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: all 0.3s; cursor: pointer; position: relative;
+  }
+  .tool-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(255,77,77,0.12); }
+  .tool-card-icon {
+    height: 160px; display: flex; align-items: center; justify-content: center;
+    font-size: 56px; background: linear-gradient(135deg, var(--surface2), var(--surface));
+  }
+  .tool-card-body { padding: 20px; }
+  .tool-card-body h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .tool-card-body p { font-size: 14px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.5; }
+  .tool-card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tool-card-tags span {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    background: rgba(255,77,77,0.1); color: var(--accent); font-weight: 500;
+  }
+  .tool-card-btn {
+    display: block; width: 100%; padding: 12px; text-align: center;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .tool-card-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .tool-card .lock-badge {
+    position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7);
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; color: var(--text-dim);
+  }
+
+  .tool-modal {
+    display: none; position: fixed; inset: 0; z-index: 9999; background: var(--bg);
+  }
+  .tool-modal.active { display: flex; flex-direction: column; }
+  .tool-modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .tool-modal-header h3 { font-size: 16px; font-weight: 600; }
+  .tool-modal-close {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 16px; border-radius: 6px; font-size: 13px; cursor: pointer;
+  }
+  .tool-modal-close:hover { background: #333; }
+  .tool-modal iframe { flex: 1; border: none; width: 100%; }
+
+  .newsletter-section {
+    max-width: 700px; margin: 0 auto 80px; padding: 48px 40px;
+    background: linear-gradient(135deg, rgba(255,77,77,0.08), rgba(255,140,0,0.05));
+    border: 1px solid rgba(255,77,77,0.2); border-radius: 16px; text-align: center;
+  }
+  .newsletter-section h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .newsletter-section p { color: var(--text-dim); margin-bottom: 24px; font-size: 15px; }
+  .newsletter-form { display: flex; gap: 8px; max-width: 440px; margin: 0 auto; }
+  .newsletter-form input {
+    flex: 1; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 15px; outline: none;
+  }
+  .newsletter-form input:focus { border-color: var(--accent); }
+  .newsletter-form button {
+    padding: 14px 24px; background: var(--accent); color: white; border: none;
+    border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .newsletter-form button:hover { background: var(--accent-hover); }
+  .success-msg { display: none; color: var(--green); font-weight: 600; padding: 12px; }
+  .success-msg.show { display: block; }
+
+  @media (max-width: 600px) {
+    .email-gate-form, .newsletter-form { flex-direction: column; }
+    .tools-hero { padding: 48px 16px 40px; }
+    .tools-grid { padding: 0 16px 60px; grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<section class="tools-hero">
+  <div class="badge">100% Free — Built for Creators</div>
+  <h1>Free <span>Creator Tools</span></h1>
+  <p>Level up your content with tools for thumbnails, titles, teleprompter scripts, and A/B testing — all running directly in your browser.</p>
+</section>
+
+<div class="tools-grid">
+
+  <div class="tool-card" onclick="openTool('thumbnail-creator', 'Thumbnail Creator')">
+    <span class="lock-badge" id="lock-thumbnail-creator">🔒 Free with email</span>
+    <div class="tool-card-icon">🎨</div>
+    <div class="tool-card-body">
+      <h3>Thumbnail Creator</h3>
+      <p>Design eye-catching thumbnails with text overlays, backgrounds, and effects. Export in the perfect resolution for YouTube, Instagram, and more.</p>
+      <div class="tool-card-tags">
+        <span>Drag & Drop</span><span>Text Effects</span><span>Export</span>
+      </div>
+      <span class="tool-card-btn">Use Tool →</span>
+    </div>
+  </div>
+
+  <div class="tool-card" onclick="openTool('thumbnail-generator', 'Thumbnail Generator')">
+    <span class="lock-badge" id="lock-thumbnail-generator">🔒 Free with email</span>
+    <div class="tool-card-icon">⚡</div>
+    <div class="tool-card-body">
+      <h3>Thumbnail Generator</h3>
+      <p>Generate multiple thumbnail variations instantly. Input your topic and get ready-to-use designs with proven layouts and color schemes.</p>
+      <div class="tool-card-tags">
+        <span>Auto-Generate</span><span>Templates</span><span>Batch</span>
+      </div>
+      <span class="tool-card-btn">Use Tool →</span>
+    </div>
+  </div>
+
+  <div class="tool-card" onclick="openTool('ab-tester', 'Thumbnail A/B Tester')">
+    <span class="lock-badge" id="lock-ab-tester">🔒 Free with email</span>
+    <div class="tool-card-icon">🔬</div>
+    <div class="tool-card-body">
+      <h3>Thumbnail A/B Tester</h3>
+      <p>Compare two thumbnail options side-by-side. Simulate how they appear in feeds and get data-driven insights on which performs better.</p>
+      <div class="tool-card-tags">
+        <span>Compare</span><span>Feed Preview</span><span>Analytics</span>
+      </div>
+      <span class="tool-card-btn">Use Tool →</span>
+    </div>
+  </div>
+
+  <div class="tool-card" onclick="openTool('title-gen', 'Video Title Generator')">
+    <span class="lock-badge" id="lock-title-gen">🔒 Free with email</span>
+    <div class="tool-card-icon">✍️</div>
+    <div class="tool-card-body">
+      <h3>Video Title Generator</h3>
+      <p>Generate click-worthy video titles optimized for search and engagement. Input your topic and get multiple title options ranked by potential.</p>
+      <div class="tool-card-tags">
+        <span>SEO</span><span>CTR Optimized</span><span>Multiple Options</span>
+      </div>
+      <span class="tool-card-btn">Use Tool →</span>
+    </div>
+  </div>
+
+  <div class="tool-card" onclick="openTool('teleprompter', 'Script Teleprompter')">
+    <span class="lock-badge" id="lock-teleprompter">🔒 Free with email</span>
+    <div class="tool-card-icon">📺</div>
+    <div class="tool-card-body">
+      <h3>Script Teleprompter</h3>
+      <p>Paste your script, set the scroll speed, and record confidently. Adjustable font size, speed controls, and mirror mode for camera setups.</p>
+      <div class="tool-card-tags">
+        <span>Auto-Scroll</span><span>Mirror Mode</span><span>Speed Control</span>
+      </div>
+      <span class="tool-card-btn">Use Tool →</span>
+    </div>
+  </div>
+
+</div>
+
+<section class="newsletter-section">
+  <h2>Get More Free Tools</h2>
+  <p>Join our newsletter for new creator tools, content tips, and early access to upcoming products.</p>
+  <div class="newsletter-form" id="newsletter-form">
+    <input type="email" id="newsletter-email" placeholder="your@email.com" required>
+    <button onclick="submitNewsletter()">Subscribe</button>
+  </div>
+  <div class="success-msg" id="newsletter-success">You're in! Check your email for tool access. 🎉</div>
+  <p class="gate-privacy" style="font-size:12px;color:#666;margin-top:12px;">We respect your privacy. Unsubscribe anytime.</p>
+</section>
+
+<div class="email-gate-overlay" id="emailGate">
+  <div class="email-gate-box">
+    <button class="gate-close" onclick="closeGate()">&times;</button>
+    <div class="gate-icon">🎬</div>
+    <h2>Unlock All Creator Tools</h2>
+    <p>Enter your email to get instant access to all creator tools — plus new tools as we release them.</p>
+    <div class="features-list">
+      <div>Thumbnail Creator & Generator</div>
+      <div>Thumbnail A/B Tester</div>
+      <div>Video Title Generator</div>
+      <div>Script Teleprompter</div>
+      <div>New tools delivered to your inbox</div>
+    </div>
+    <div class="email-gate-form" id="gate-form">
+      <input type="email" id="gate-email" placeholder="your@email.com" required>
+      <button onclick="submitGate()" id="gate-btn">Get Access</button>
+    </div>
+    <div class="success-msg" id="gate-success">Unlocked! Opening your tool now... 🎉</div>
+    <p class="gate-privacy">Free forever. No spam. Unsubscribe anytime.</p>
+  </div>
+</div>
+
+<div class="tool-modal" id="toolModal">
+  <div class="tool-modal-header">
+    <h3 id="modal-title">Tool</h3>
+    <button class="tool-modal-close" onclick="closeTool()">✕ Close</button>
+  </div>
+  <iframe id="modal-iframe" src="about:blank"></iframe>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONFIGURATION — Update these for your setup
+// ═══════════════════════════════════════════════════════════
+const MAILCHIMP_URL = 'https://microbiocol.us00.list-manage.com/subscribe/post-json?u=YOUR_U_VALUE&id=YOUR_ID_VALUE';
+
+const TOOL_URLS = {
+  'thumbnail-creator':   '/wp-content/tools/creator/thumbnail-creator.html',
+  'thumbnail-generator': '/wp-content/tools/creator/thumbnail-generator.html',
+  'ab-tester':           '/wp-content/tools/creator/thumbnail-ab-tester.html',
+  'title-gen':           '/wp-content/tools/creator/video-title-generator.html',
+  'teleprompter':        '/wp-content/tools/creator/script-teleprompter.html'
+};
+
+// ═══════════════════════════════════════════════════════════
+let pendingTool = null;
+
+function isUnlocked() { return localStorage.getItem('mbc_creator_unlocked') === 'true'; }
+
+function unlock() {
+  localStorage.setItem('mbc_creator_unlocked', 'true');
+  document.querySelectorAll('.lock-badge').forEach(el => {
+    el.textContent = '✓ Free';
+    el.style.background = 'rgba(34,197,94,0.2)';
+    el.style.color = '#22c55e';
+  });
+}
+
+function openTool(toolKey, toolName) {
+  if (!isUnlocked()) {
+    pendingTool = { key: toolKey, name: toolName };
+    document.getElementById('emailGate').classList.add('active');
+    document.getElementById('gate-email').focus();
+    return;
+  }
+  showTool(toolKey, toolName);
+}
+
+function showTool(toolKey, toolName) {
+  document.getElementById('modal-title').textContent = toolName;
+  document.getElementById('modal-iframe').src = TOOL_URLS[toolKey];
+  document.getElementById('toolModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeTool() {
+  document.getElementById('toolModal').classList.remove('active');
+  document.getElementById('modal-iframe').src = 'about:blank';
+  document.body.style.overflow = '';
+}
+
+function closeGate() {
+  document.getElementById('emailGate').classList.remove('active');
+  pendingTool = null;
+}
+
+function submitGate() {
+  const email = document.getElementById('gate-email').value.trim();
+  if (!email || !email.includes('@')) { document.getElementById('gate-email').style.borderColor = '#dc3545'; return; }
+  const btn = document.getElementById('gate-btn');
+  btn.textContent = 'Unlocking...';
+  btn.classList.add('submitting');
+  subscribeToMailchimp(email, () => {
+    document.getElementById('gate-form').style.display = 'none';
+    document.getElementById('gate-success').classList.add('show');
+    unlock();
+    setTimeout(() => {
+      document.getElementById('emailGate').classList.remove('active');
+      if (pendingTool) { showTool(pendingTool.key, pendingTool.name); pendingTool = null; }
+      document.getElementById('gate-form').style.display = 'flex';
+      document.getElementById('gate-success').classList.remove('show');
+      btn.textContent = 'Get Access';
+      btn.classList.remove('submitting');
+    }, 1500);
+  });
+}
+
+function submitNewsletter() {
+  const email = document.getElementById('newsletter-email').value.trim();
+  if (!email || !email.includes('@')) { document.getElementById('newsletter-email').style.borderColor = '#dc3545'; return; }
+  subscribeToMailchimp(email, () => {
+    document.getElementById('newsletter-form').style.display = 'none';
+    document.getElementById('newsletter-success').classList.add('show');
+    unlock();
+  });
+}
+
+function subscribeToMailchimp(email, onSuccess) {
+  const callbackName = 'mc_callback_' + Date.now();
+  window[callbackName] = function(response) {
+    if (response.result === 'success' || response.msg.includes('already subscribed')) { onSuccess(); }
+    else { alert('Something went wrong. Please try again.'); }
+    delete window[callbackName];
+    document.getElementById('mc-script')?.remove();
+  };
+  const script = document.createElement('script');
+  script.id = 'mc-script';
+  script.src = MAILCHIMP_URL + '&EMAIL=' + encodeURIComponent(email) + '&c=' + callbackName;
+  document.body.appendChild(script);
+}
+
+if (isUnlocked()) unlock();
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeTool(); closeGate(); } });
+</script>
+</body>
+</html>
